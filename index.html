@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyTrack - Weather Dashboard</title>
+  <link rel="icon" type="image/png" href="weather-svgrepo-com (1).svg" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet Map CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex flex-col transition-all duration-500">
+
+
+  <!-- Header -->
+ <header class="flex justify-between items-center p-4 bg-slate-900/60 backdrop-blur">
+  <h1 class="text-2xl font-bold flex items-center gap-2">
+    🌤 <span class="hidden sm:inline">SkyTrack</span>
+  </h1>
+
+  <div class="flex gap-2 w-full sm:w-auto justify-end">
+    <input id="cityInput" type="text" placeholder="Enter city..." 
+           class="px-3 py-2 rounded text-black w-full sm:w-60" />
+    <button id="searchBtn" class="bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">Search</button>
+    <button id="themeToggle" 
+      class="bg-slate-700 px-3 py-2 rounded hover:bg-slate-600 transition">
+      🌙
+    </button>
+  </div>
+</header>
+
+  <!-- Main Section -->
+  <main class="flex-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 p-4">
+
+  <!-- Current Weather -->
+  <!-- Current Weather -->
+<section id="current" 
+  class="relative bg-gradient-to-br from-blue-500/20 to-cyan-500/10 
+         p-5 rounded-2xl backdrop-blur-lg border border-white/20 shadow-xl">
+  
+  <div class="absolute inset-0 bg-white/5 rounded-2xl blur-xl"></div>
+
+  <div class="relative">
+    <h2 class="text-2xl font-bold mb-4 text-blue-300 flex items-center gap-2">
+      🌦 Current Weather
+    </h2>
+
+    <div id="weatherInfo" class="space-y-3 text-lg">
+      <p><span class="font-semibold text-blue-200">City:</span> <span id="cityName">---</span></p>
+      <p><span class="font-semibold text-blue-200">Temperature:</span> <span id="temperature">---</span></p>
+      <p><span class="font-semibold text-blue-200">Condition:</span> <span id="condition">---</span></p>
+      <p><span class="font-semibold text-blue-200">Humidity:</span> <span id="humidity">---</span></p>
+      <p><span class="font-semibold text-blue-200">Wind:</span> <span id="wind">---</span></p>
+    </div>
+  </div>
+</section>
+
+
+  <!-- Forecast Chart -->
+  <!-- Temperature Chart -->
+<section 
+  class="relative bg-gradient-to-br from-orange-500/20 to-amber-500/10 
+         p-5 rounded-2xl backdrop-blur-lg border border-white/20 shadow-xl">
+
+  <div class="absolute inset-0 bg-white/5 rounded-2xl blur-xl"></div>
+
+  <div class="relative">
+    <h2 class="text-2xl font-bold mb-4 text-amber-300 flex items-center gap-2">
+      🌡 Temperature Chart
+    </h2>
+    <canvas id="tempChart" height="200"></canvas>
+  </div>
+</section>
+
+
+  <!-- Map -->
+ <!-- Map Section -->
+<section id="mapSection"
+  class="relative bg-gradient-to-br from-sky-500/20 via-blue-500/10 to-indigo-600/20 
+         p-5 rounded-2xl backdrop-blur-lg border border-white/20 shadow-xl overflow-hidden">
+
+  <div class="absolute inset-0 bg-white/5 rounded-2xl blur-xl"></div>
+
+  <div class="relative">
+    <h2 class="text-2xl font-bold mb-4 text-sky-300 flex items-center gap-2">
+      🗺 Live Weather Map
+    </h2>
+    <div id="map" class="w-full h-64 sm:h-80 rounded-xl border border-white/20"></div>
+  </div>
+</section>
+
+
+  <!-- 7-Day Forecast -->
+  <!-- 7-Day Forecast -->
+<section 
+  id="forecast" 
+  class="relative bg-gradient-to-br from-sky-600/20 via-indigo-500/10 to-purple-600/20
+         p-5 rounded-2xl backdrop-blur-lg border border-white/20 shadow-xl lg:col-span-2">
+
+  <div class="absolute inset-0 bg-white/5 rounded-2xl blur-xl"></div>
+
+  <div class="relative">
+    <h2 class="text-2xl font-bold mb-4 text-sky-300 flex items-center gap-2">
+      📅 7-Day Forecast
+    </h2>
+
+    <div id="forecastContainer" 
+         class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      <!-- forecast cards will be added here dynamically -->
+    </div>
+  </div>
+</section>
+
+
+  <!-- Air Quality -->
+  <!-- Air Quality -->
+<section id="air" 
+  class="relative bg-gradient-to-br from-emerald-600/20 via-teal-500/10 to-cyan-600/20 
+         p-5 rounded-2xl backdrop-blur-lg border border-white/20 shadow-xl">
+
+  <div class="absolute inset-0 bg-white/5 rounded-2xl blur-xl"></div>
+
+  <div class="relative space-y-3">
+    <h2 class="text-2xl font-bold mb-4 text-emerald-300 flex items-center gap-2">
+      🌿 Air Quality Index
+    </h2>
+
+    <div id="airInfo" class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+      <div class="bg-white/10 rounded-xl p-3 border border-white/20 hover:bg-emerald-400/10 transition">
+        <p class="font-semibold text-emerald-300">AQI</p>
+        <p id="aqi" class="text-2xl font-bold text-white">---</p>
+      </div>
+
+      <div class="bg-white/10 rounded-xl p-3 border border-white/20 hover:bg-emerald-400/10 transition">
+        <p class="font-semibold text-emerald-300">PM2.5</p>
+        <p id="pm25" class="text-2xl font-bold text-white">---</p>
+      </div>
+
+      <div class="bg-white/10 rounded-xl p-3 border border-white/20 hover:bg-emerald-400/10 transition">
+        <p class="font-semibold text-emerald-300">PM10</p>
+        <p id="pm10" class="text-2xl font-bold text-white">---</p>
+      </div>
+
+      <div class="bg-white/10 rounded-xl p-3 border border-white/20 hover:bg-emerald-400/10 transition">
+        <p class="font-semibold text-emerald-300">CO</p>
+        <p id="co" class="text-2xl font-bold text-white">---</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+  <!-- Footer -->
+  <footer class="footer">
+  <div class="footer-content">
+    <div class="footer-left">
+      <h2>🌤 SkyTrack</h2>
+      <p>Stay ahead of the weather — wherever you go, SkyTrack’s got your sky covered.</p>
+    </div>
+    <div class="footer-right">
+      <p>Crafted with 💙 & ☕ by <strong>Adii</strong></p>
+      <p class="footer-tagline">Powered by OpenWeather · Since 2025</p>
+    </div>
+  </div>
+</footer>
+
+
+
+  <script src="script.js"></script>
+</body>
+</html>
